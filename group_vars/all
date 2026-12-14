@@ -3,3 +3,5 @@ ripgrep_version: 15.2.0
 slack_version: 4.51.180
 veracrypt_version: 1.25.9
 sops_version: v3.13.3
+signal_version: 8.38.0
+signal_checksum: sha256:e30880f87d7eeabf80b2a37e077ea334722a657777b6e30157233d467f6ab9cc

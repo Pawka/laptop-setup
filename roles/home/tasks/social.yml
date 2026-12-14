@@ -11,3 +11,38 @@
   apt:
     deb: "https://discord.com/api/download?platform=linux&format=deb"
   when: check_discord.rc == 1
+
+- name: Check if Signal is installed
+  stat:
+    path: "{{ ansible_env.HOME }}/bin/signal-desktop.AppImage"
+  register: check_signal
+
+# Signal AppImage updates itself in place, so download it only once. Otherwise
+# checksum mismatch would downgrade it to the pinned version on every run.
+- name: install Signal
+  get_url:
+    url: "https://updates.signal.org/desktop/signal-desktop_{{ signal_version }}_x86_64.AppImage"
+    dest: "{{ ansible_env.HOME }}/bin/signal-desktop.AppImage"
+    checksum: "{{ signal_checksum }}"
+    mode: "0755"
+  when: not check_signal.stat.exists
+
+- name: create directories for Signal launcher
+  file:
+    path: "{{ ansible_env.HOME }}/.local/share/{{ item }}"
+    state: directory
+  loop:
+    - applications
+    - icons/hicolor/512x512/apps
+
+- name: install Signal icon
+  get_url:
+    url: "https://raw.githubusercontent.com/signalapp/Signal-Desktop/v{{ signal_version }}/build/icons/png/512x512.png"
+    dest: "{{ ansible_env.HOME }}/.local/share/icons/hicolor/512x512/apps/signal-desktop.png"
+    mode: "0644"
+
+- name: create Signal desktop file
+  template:
+    src: signal-desktop.desktop.j2
+    dest: "{{ ansible_env.HOME }}/.local/share/applications/signal-desktop.desktop"
+    mode: "0644"

@@ -11,12 +11,12 @@ all:
 	@echo
 
 .PHONY: home
-home: setup
-	ansible-playbook -v -i '127.0.0.1' -K home.yml --skip-tags '$(SKIP_TAGS)'
+home: setup sudo
+	ansible-playbook -v -i '127.0.0.1' home.yml --skip-tags '$(SKIP_TAGS)'
 
 .PHONY: work
-work: setup
-	ansible-playbook -i '127.0.0.1' -K work.yml --skip-tags '$(SKIP_TAGS)'
+work: setup sudo
+	ansible-playbook -i '127.0.0.1' work.yml --skip-tags '$(SKIP_TAGS)'
 
 .PHONY: setup
 setup:
@@ -28,3 +28,9 @@ endif
 	@echo "Setup is done."
 	@echo "Skipping tags: $(SKIP_TAGS)"
 	@echo "========================================"
+
+# Ansible hides sudo prompts (e.g. "Tap YubiKey") and looks like it is hanging.
+# Authenticate in advance, so Ansible could reuse cached sudo credentials.
+.PHONY: sudo
+sudo: setup
+	@sudo -v
