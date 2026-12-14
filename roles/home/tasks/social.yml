@@ -1,16 +1,24 @@
 ---
 
-- name: Check if Discord is installed
-  command: dpkg-query -W discord
-  register: check_discord
-  failed_when: false
-  changed_when: false
+- name: install flatpak
+  become: true
+  apt:
+    state: present
+    name: flatpak
+
+- name: add flathub remote
+  become: true
+  community.general.flatpak_remote:
+    name: flathub
+    state: present
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
 
 - name: install Discord
   become: true
-  apt:
-    deb: "https://discord.com/api/download?platform=linux&format=deb"
-  when: check_discord.rc == 1
+  community.general.flatpak:
+    name: com.discordapp.Discord
+    remote: flathub
+    state: present
 
 - name: Check if Signal is installed
   stat:
